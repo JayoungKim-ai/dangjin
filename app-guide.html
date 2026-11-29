@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>앱사용법</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, "맑은 고딕", sans-serif;
+      color: #152e2b;
+      background: #edf3f0;
+    }
+
+    body { margin: 0; line-height: 1.65; }
+
+    main {
+      width: min(100% - 2rem, 42rem);
+      margin-inline: auto;
+      padding-block: clamp(1.5rem, 6vw, 3rem);
+    }
+
+    h1 { margin: 0 0 1rem; font-size: clamp(1.85rem, 6vw, 2.5rem); }
+    section { padding: clamp(1rem, 4vw, 1.75rem); border: 1px solid #c8d9d2; border-radius: .875rem; background: #fff; }
+    section + section { margin-top: .75rem; }
+    main:has(section:target) > section:not(:target) { display: none; }
+    section:target { margin-top: 0; }
+    h2 { margin: 0 0 .75rem; font-size: 1.3rem; }
+    ol { margin: 0; padding-inline-start: 1.5rem; }
+    li + li { margin-top: .45rem; }
+    p { margin: .9rem 0 0; color: #39534d; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>앱사용법</h1>
+
+    <section id="travel" aria-labelledby="travel-title">
+      <h2 id="travel-title">국내 출장 여비 계산기</h2>
+      <ol>
+        <li>출장자 이름과 출장지를 입력하고 출발일, 도착일, 교통수단을 선택합니다.</li>
+        <li>자가용은 이동거리를, 시외버스나 기차는 운임을 입력합니다. 숙박한 경우 <strong>숙박 여부</strong>를 선택합니다.</li>
+        <li><strong>계산하기</strong>를 눌러 항목별 금액과 합계를 확인한 뒤 <strong>저장</strong>을 누릅니다.</li>
+        <li>저장된 출장 목록에서 수정할 행을 선택합니다. 입력을 바꾼 뒤 결과 영역의 <strong>수정</strong>을 누릅니다.</li>
+        <li><strong>CSV 업로드</strong>로 출장 기록을 불러오고 <strong>CSV 다운로드</strong>로 내보냅니다.</li>
+      </ol>
+      <p>파일 저장 창에서 CSV 저장을 마치면 내보낸 기록이 목록에서 지워집니다. 브라우저에서 바로 다운로드한 경우에는 파일을 확인한 뒤 <strong>다운로드 확인 후 목록 비우기</strong>를 눌러 기록을 지울 수 있습니다.</p>
+    </section>
+
+    <section id="inspection" aria-labelledby="inspection-title">
+      <h2 id="inspection-title">현장 점검 기록부</h2>
+      <ol>
+        <li><strong>새 점검 시작</strong>을 누르고 시설 유형, 시설명, 점검자, 점검일, 점검 구분을 입력한 뒤 <strong>다음</strong>을 누릅니다.</li>
+        <li>항목별 결과를 확인해 선택하고, 필요한 경우 특이사항을 입력한 뒤 <strong>다음</strong>을 누릅니다.</li>
+        <li>점검 결과를 확인한 뒤 <strong>저장</strong>을 누릅니다.</li>
+        <li>목록에서 기록을 선택해 결과를 확인하거나 수정합니다. 결과 화면의 <strong>인쇄/PDF 저장</strong> 또는 <strong>Word로 저장</strong>으로 문서를 만들 수 있습니다.</li>
+        <li>목록 화면에서 <strong>CSV 업로드</strong>와 <strong>CSV 다운로드</strong>로 기록을 가져오거나 내보낼 수 있습니다.</li>
+      </ol>
+      <p>CSV 다운로드 후에는 <strong>기록 유지</strong>를 선택하거나, 파일이 저장된 것을 확인한 뒤 <strong>저장 확인 및 삭제</strong>를 선택할 수 있습니다.</p>
+    </section>
+
+    <section id="greeting" aria-labelledby="greeting-title">
+      <h2 id="greeting-title">인사하기</h2>
+      <ol>
+        <li><strong>이름</strong>과 <strong>소속팀</strong>을 입력합니다.</li>
+        <li><strong>인사하기</strong>를 누르면 입력란 아래에 인사말이 표시됩니다.</li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>

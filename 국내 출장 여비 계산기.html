@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>국내 출장 여비 계산기</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #132e31;
+      --muted: #486165;
+      --line: #d8e4e3;
+      --accent: #006657;
+      --tint: #e8f4f0;
+      font-family: "맑은 고딕", "Apple SD Gothic Neo", system-ui, sans-serif;
+      color: var(--ink);
+      background: #f2f7f6;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; line-height: 1.55; }
+    .hero { padding: 2.5rem 1.25rem 4rem; background: #123b3b; color: #fff; }
+    .wrap { width: min(100%, 69rem); margin-inline: auto; }
+    .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; }
+    .organization { margin: 0; color: #b8e3d7; font-weight: 700; }
+    .help-link { display: inline-flex; align-items: center; min-height: 2.75rem; color: #fff; font-size: .875rem; font-weight: 700; white-space: nowrap; text-underline-offset: .2em; }
+    .help-link:hover { color: #b8e3d7; }
+    .help-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    h1, h2 { margin: 0; line-height: 1.25; letter-spacing: -.045em; }
+    h1 { font-size: clamp(1.85rem, 5vw, 3rem); }
+    h2 { font-size: 1.3rem; }
+    main.wrap {
+      position: relative;
+      margin-top: -1.75rem;
+      padding: 0 1.25rem 2.5rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 1.25rem;
+    }
+    .panel {
+      min-width: 0;
+      padding: clamp(1rem, 3vw, 1.85rem);
+      border: 1px solid var(--line);
+      border-radius: 1.25rem;
+      background: #fff;
+      box-shadow: 0 .5rem 1.5rem #123b3b0b;
+    }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.35rem; }
+    .field { min-width: 0; }
+    .field label { display: block; margin-bottom: .38rem; font-size: .94rem; font-weight: 700; }
+    input, select, button { font: inherit; }
+    .control {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 3rem;
+      margin: 0;
+      padding: .55rem .7rem;
+      border: 1px solid #aabfbd;
+      border-radius: .65rem;
+      background: #fbfdfc;
+      color: var(--ink);
+    }
+    .control::placeholder { color: #587073; }
+    .select-wrap { position: relative; }
+    .select-wrap::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 1rem;
+      width: .55rem;
+      height: .55rem;
+      border: solid var(--accent);
+      border-width: 0 2px 2px 0;
+      transform: translateY(-75%) rotate(45deg);
+      pointer-events: none;
+    }
+    select.control { appearance: none; padding-right: 2.1rem; }
+    :focus-visible { outline: 3px solid #128e78; outline-offset: 3px; }
+    [aria-invalid="true"] { border-color: #ac2629; }
+    .stay {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      min-height: 3rem;
+      padding: .55rem .75rem;
+      margin-top: 1rem;
+      border-radius: .65rem;
+      background: var(--tint);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .stay input { margin: 0; width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
+    .error { margin: .75rem 0 0; color: #9b2025; font-size: .94rem; font-weight: 700; }
+    .error:empty { display: none; }
+    .actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .65rem; margin-top: 1.25rem; }
+    button { min-height: 3rem; padding: .55rem 1.15rem; border-radius: .65rem; border: 1px solid transparent; font-weight: 700; cursor: pointer; }
+    .calculate { background: var(--accent); color: #fff; }
+    .calculate:hover { background: #005448; }
+    .reset { background: #fff; color: var(--ink); border-color: #aabfbd; }
+    .reset:hover { background: var(--tint); }
+    .save { display: block; width: 100%; margin-top: .8rem; }
+    .save:disabled, .export:disabled { background: #e7efee; color: var(--muted); cursor: default; }
+    .save-status { margin: .65rem 0 0; color: var(--muted); font-size: .94rem; }
+    .save-status:empty { margin: 0; }
+    .result-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .35rem .75rem; }
+    #days { margin: 0; color: var(--accent); font-size: .94rem; font-weight: 700; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 1.35rem; table-layout: fixed; }
+    thead { color: var(--muted); background: #f2f7f6; font-size: .9rem; }
+    th, td { padding: .7rem .75rem; text-align: left; }
+    thead th:first-child { width: 35%; border-radius: .55rem 0 0 .55rem; }
+    thead th:last-child { border-radius: 0 .55rem .55rem 0; }
+    th:last-child, td { text-align: right; }
+    td { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    tbody th, tbody td { border-bottom: 1px solid var(--line); font-weight: 500; }
+    tfoot th, tfoot td { padding-top: .9rem; color: var(--accent); font-weight: 800; }
+    tfoot td { font-size: clamp(1.1rem, 3vw, 1.5rem); }
+    .history { grid-column: 1 / -1; }
+    .history-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem; }
+    .history-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .csv-drop-zone {
+      margin: .9rem 0 0;
+      padding: .85rem 1rem;
+      border: 1px dashed #8daaa6;
+      border-radius: .65rem;
+      background: #f8fbfa;
+      color: var(--muted);
+      text-align: center;
+    }
+    .csv-drop-zone.is-dragging { border-color: var(--accent); background: var(--tint); color: var(--accent); }
+    .history-scroll { overflow-x: auto; }
+    .history table { min-width: 53rem; table-layout: auto; }
+    .history th, .history td { text-align: left; }
+    .history thead th { width: auto; white-space: nowrap; }
+    .history td:nth-child(n+3) { white-space: nowrap; }
+    .history th:nth-child(6), .history td:nth-child(6),
+    .history th:nth-child(8), .history td:nth-child(8) { text-align: right; }
+    .history th:last-child, .history td:last-child { text-align: center; }
+    .history tbody tr { cursor: pointer; }
+    .history tbody tr:hover,
+    .history tbody tr:has(.history-select[aria-pressed="true"]) { background: var(--tint); }
+    .history-select {
+      min-height: 2.75rem;
+      padding: .35rem .25rem;
+      background: transparent;
+      color: var(--accent);
+      text-align: left;
+      text-decoration: underline;
+      overflow-wrap: anywhere;
+    }
+    .history-delete {
+      min-height: 2.75rem;
+      padding: .4rem .7rem;
+      border-color: #debbb9;
+      background: #fff;
+      color: #9b2025;
+    }
+    .history-delete:hover { background: #fdf0ef; }
+    .history-delete:disabled { border-color: var(--line); background: #f2f7f6; color: var(--muted); cursor: default; }
+    .history-empty, .history-hint, .history-guide { margin: .75rem 0 0; color: var(--muted); }
+    .history-hint { display: none; font-size: .94rem; }
+    .edit-notice {
+      margin: .75rem 0 0;
+      padding: .6rem .75rem;
+      border-radius: .65rem;
+      background: var(--tint);
+      color: var(--accent);
+      font-size: .94rem;
+    }
+    .history-summary {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: .4rem 1rem;
+      margin: 1rem 0 0;
+      padding: .7rem .85rem;
+      border-radius: .65rem;
+      background: var(--tint);
+    }
+    .history-summary strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+    @media (max-width: 58rem) { .history-hint { display: block; } }
+    @media (max-width: 47rem) { main.wrap { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 32rem) {
+      .hero { padding: 1.75rem 1rem 3.5rem; }
+      main.wrap { padding-inline: .75rem; gap: .9rem; }
+      .fields { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-top">
+        <p class="organization">당진도시공사</p>
+        <a class="help-link" href="./app-guide.html#travel" target="_blank" rel="noopener" aria-label="앱사용법 (새 탭)">앱사용법</a>
+      </div>
+      <h1>국내 출장 여비 계산기</h1>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel" aria-labelledby="form-title">
+      <h2 id="form-title">출장 정보</h2>
+      <p class="edit-notice" id="edit-notice" hidden>선택한 출장 건을 수정 중입니다. 입력을 바꾼 뒤 결과 영역의 <strong>수정</strong>을 누르세요.</p>
+      <form id="trip-form" novalidate>
+        <div class="fields">
+          <div class="field">
+            <label for="traveler">출장자 이름</label>
+            <input class="control" id="traveler" type="text" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="destination">출장지</label>
+            <input class="control" id="destination" type="text" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="departure">출발일</label>
+            <input class="control" id="departure" type="date" required>
+          </div>
+          <div class="field">
+            <label for="arrival">도착일</label>
+            <input class="control" id="arrival" type="date" required>
+          </div>
+          <div class="field">
+            <label for="transport">교통수단</label>
+            <div class="select-wrap">
+              <select class="control" id="transport">
+                <option value="car">자가용</option>
+                <option value="bus">시외버스</option>
+                <option value="train">기차</option>
+                <option value="official">관용차</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="distance">이동거리(킬로미터)</label>
+            <input class="control" id="distance" type="text" inputmode="decimal" autocomplete="off" placeholder="예: 120.5" required>
+          </div>
+          <div class="field" id="fare-field" hidden>
+            <label for="direct-fare">운임(원)</label>
+            <input class="control" id="direct-fare" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 15,000" disabled>
+          </div>
+        </div>
+
+        <label class="stay" for="overnight">
+          <input id="overnight" type="checkbox"> 숙박 여부
+        </label>
+        <p class="error" id="form-error" role="alert"></p>
+        <div class="actions">
+          <button class="calculate" type="submit">계산하기</button>
+          <button class="reset" id="reset-trip" type="reset">초기화</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="result-title" aria-live="polite" aria-atomic="true">
+      <div class="result-title">
+        <h2 id="result-title">여비 계산 결과</h2>
+        <p id="days" hidden></p>
+      </div>
+      <table aria-labelledby="result-title">
+        <thead><tr><th scope="col">항목</th><th scope="col">금액</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">운임</th><td id="fare-result">—</td></tr>
+          <tr><th scope="row">일비</th><td id="daily-result">—</td></tr>
+          <tr><th scope="row">식비</th><td id="meals-result">—</td></tr>
+          <tr><th scope="row">숙박비</th><td id="lodging-result">—</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">합계</th><td id="total-result">—</td></tr></tfoot>
+      </table>
+      <button class="calculate save" id="save-result" type="button" disabled>저장</button>
+      <p class="save-status" id="save-status"></p>
+    </section>
+
+    <section class="panel history" aria-labelledby="history-title">
+      <div class="history-heading">
+        <h2 id="history-title" tabindex="-1">저장된 출장 목록</h2>
+        <div class="history-actions">
+          <button class="reset" id="upload-csv" type="button" aria-describedby="csv-drop-zone">CSV 업로드</button>
+          <input id="csv-file" type="file" accept=".csv,text/csv" hidden>
+          <button class="calculate export" id="download-csv" type="button" disabled>CSV 다운로드</button>
+          <button class="reset" id="delete-duplicates" type="button">중복 삭제</button>
+          <button class="history-delete" id="delete-all" type="button" disabled>모두 삭제</button>
+          <button class="reset" id="clear-exported" type="button" hidden>다운로드 확인 후 목록 비우기</button>
+        </div>
+      </div>
+      <p class="csv-drop-zone" id="csv-drop-zone">CSV 파일을 여기에 끌어다 놓으세요.</p>
+      <p class="edit-notice" id="storage-notice" role="status" hidden>브라우저가 이 파일의 영구 저장을 차단했습니다. 이 창에서는 출장 건을 추가하고 수정할 수 있습니다. 창을 닫기 전에 CSV를 내려받고, 다시 열 때 그 파일을 업로드해 주세요.</p>
+      <p class="edit-notice" id="recovery-notice" role="status" hidden>기존 저장 데이터에 읽을 수 없는 항목이 있습니다. 원본은 보존하고, 읽을 수 있는 출장 건과 새로 올린 CSV는 복구 목록에서 관리합니다.</p>
+      <p class="save-status" id="history-status" role="status"></p>
+      <p class="history-guide" id="history-guide" hidden>출장자 이름이나 행을 누르면 수정할 수 있습니다. CSV 저장을 완료하면 다운로드한 출장 건이 목록에서 지워집니다.</p>
+      <p class="history-hint">표를 옆으로 밀면 나머지 항목을 볼 수 있습니다.</p>
+      <div class="history-scroll" role="region" aria-labelledby="history-title" tabindex="0">
+        <table aria-labelledby="history-title">
+          <thead>
+            <tr>
+              <th scope="col">출장자</th><th scope="col">출장지</th>
+              <th scope="col" aria-sort="descending">출발일</th><th scope="col">도착일</th>
+              <th scope="col">교통수단</th><th scope="col">이동금액</th>
+              <th scope="col">숙박여부</th><th scope="col">합계금액</th>
+              <th scope="col">관리</th>
+            </tr>
+          </thead>
+          <tbody id="history-rows"></tbody>
+        </table>
+      </div>
+      <p class="history-empty" id="history-empty">저장된 출장 건이 없습니다.</p>
+      <p class="history-summary" aria-live="polite" aria-atomic="true">
+        <span>전체 건수 <strong id="history-count">0건</strong></span>
+        <span>금액 합계 <strong id="history-total">0원</strong></span>
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const form = document.querySelector('#trip-form');
+    const traveler = document.querySelector('#traveler');
+    const departure = document.querySelector('#departure');
+    const arrival = document.querySelector('#arrival');
+    const transport = document.querySelector('#transport');
+    const distance = document.querySelector('#distance');
+    const directFare = document.querySelector('#direct-fare');
+    const fareField = document.querySelector('#fare-field');
+    const overnight = document.querySelector('#overnight');
+    const daysResult = document.querySelector('#days');
+    const error = document.querySelector('#form-error');
+    const saveButton = document.querySelector('#save-result');
+    const resetButton = document.querySelector('#reset-trip');
+    const editNotice = document.querySelector('#edit-notice');
+    const saveStatus = document.querySelector('#save-status');
+    const historyTitle = document.querySelector('#history-title');
+    const historyStatus = document.querySelector('#history-status');
+    const storageNotice = document.querySelector('#storage-notice');
+    const recoveryNotice = document.querySelector('#recovery-notice');
+    const historyRows = document.querySelector('#history-rows');
+    const historyEmpty = document.querySelector('#history-empty');
+    const historyGuide = document.querySelector('#history-guide');
+    const historyCount = document.querySelector('#history-count');
+    const historyTotal = document.querySelector('#history-total');
+    const downloadButton = document.querySelector('#download-csv');
+    const deleteDuplicatesButton = document.querySelector('#delete-duplicates');
+    const deleteAllButton = document.querySelector('#delete-all');
+    const clearExportedButton = document.querySelector('#clear-exported');
+    const uploadButton = document.querySelector('#upload-csv');
+    const csvFile = document.querySelector('#csv-file');
+    const csvDropZone = document.querySelector('#csv-drop-zone');
+    const transportLabels = new Map(Array.from(transport.options, option => [option.value, option.text]));
+    const transportValues = new Map(Array.from(transportLabels, ([value, label]) => [label, value]));
+    const storedFields = [
+      traveler, document.querySelector('#destination'),
+      departure, arrival, transport, distance, directFare
+    ];
+    const amounts = ['fare', 'daily', 'meals', 'lodging', 'total']
+      .map(name => document.querySelector(`#${name}-result`));
+    const numberFormat = new Intl.NumberFormat('ko-KR');
+    const millisecondsPerDay = 86_400_000;
+    const storageKey = '국내출장여비계산기_저장내용';
+    const legacyStorageKey = '국내출장여비계산기';
+    const recoverySuffix = '_복구목록';
+    const recoveryStorageKey = storageKey + recoverySuffix;
+    const carRate = 300;
+    let currentResult = null;
+    let editingTrip = null;
+    let lastDownloadName = '';
+    let exporting = false;
+    let pendingExport = null;
+    let deletingDuplicates = false;
+    let deletingAll = false;
+    let tripIdSequence = 0;
+    let formTouched = false;
+    let storageReady;
+
+    function formatWon(amount) {
+      return `${numberFormat.format(amount)}원`;
+    }
+
+    function syncTransport() {
+      const entersFare = transport.value === 'bus' || transport.value === 'train';
+      fareField.hidden = !entersFare;
+      directFare.disabled = !entersFare;
+      directFare.required = entersFare;
+      distance.required = transport.value === 'car';
+    }
+
+    function clearResult() {
+      currentResult = null;
+      saveButton.disabled = !editingTrip;
+      saveStatus.textContent = '';
+      if (daysResult.hidden) return;
+      daysResult.hidden = true;
+      daysResult.textContent = '';
+      amounts.forEach(cell => { cell.textContent = '—'; });
+    }
+
+    function showResult(days, values) {
+      currentResult = { days, values };
+      daysResult.textContent = `출장일수 ${numberFormat.format(days)}일`;
+      daysResult.hidden = false;
+      values.forEach((amount, index) => {
+        amounts[index].textContent = amount === null ? '—' : formatWon(amount);
+      });
+      saveButton.disabled = false;
+    }
+
+    function fillTrip({ fields, stayedOvernight, result }) {
+      storedFields.forEach(field => { field.value = fields[field.id]; });
+      overnight.checked = stayedOvernight;
+      syncTransport();
+      showResult(result.days, result.values);
+    }
+
+    function setEditingTrip(trip) {
+      editingTrip = trip;
+      editNotice.hidden = trip === null;
+      saveButton.textContent = trip ? '수정' : '저장';
+      resetButton.textContent = trip ? '수정 취소' : '초기화';
+    }
+
+    class SavedTripsFormatError extends Error {}
+
+    function decodeSavedTrips(stored) {
+      const trips = [];
+      let data = stored;
+      if (typeof stored === 'string') {
+        if (stored.trim() === '') return { trips, unreadable: false };
+        try {
+          data = JSON.parse(stored);
+        } catch {
+          return { trips, unreadable: true };
+        }
+      }
+      if (data === null) return { trips, unreadable: false };
+      const records = Array.isArray(data) ? data : [data];
+      const ids = new Set();
+      let unreadable = false;
+      for (const [index, trip] of records.entries()) {
+        const { fields, stayedOvernight, result } = trip ?? {};
+        if (!fields || typeof stayedOvernight !== 'boolean'
+          || !storedFields.every(field => typeof fields[field.id] === 'string')
+          || !transportLabels.has(fields.transport)
+          || !Number.isSafeInteger(result?.days) || result.days < 1
+          || !Array.isArray(result.values) || result.values.length !== amounts.length
+          || !result.values.every((value, index) => (value === null && index > 0 && index < 4)
+            || (Number.isSafeInteger(value) && value >= 0))) {
+          unreadable = true;
+          continue;
+        }
+        let id = typeof trip.id === 'string' && trip.id ? trip.id : `legacy-${index}`;
+        while (ids.has(id)) id = `previous-${id}`;
+        ids.add(id);
+        trips.push({ ...trip, id });
+      }
+      return { trips, unreadable };
+    }
+
+    function readLocalTrips() {
+      const recovered = localStorage.getItem(recoveryStorageKey);
+      if (recovered !== null) {
+        const { trips, unreadable } = decodeSavedTrips(recovered);
+        if (unreadable) throw new SavedTripsFormatError();
+        recoveryNotice.hidden = false;
+        return { trips, recover: true };
+      }
+      const current = decodeSavedTrips(localStorage.getItem(storageKey));
+      const legacy = decodeSavedTrips(localStorage.getItem(legacyStorageKey));
+      const byId = new Map(current.trips.map(trip => [trip.id, trip]));
+      for (const trip of legacy.trips) {
+        let existing = byId.get(trip.id);
+        while (existing && JSON.stringify(existing) !== JSON.stringify(trip)) {
+          trip.id = `previous-${trip.id}`;
+          existing = byId.get(trip.id);
+        }
+        if (!existing) byId.set(trip.id, trip);
+      }
+      const recover = current.unreadable || legacy.unreadable;
+      recoveryNotice.hidden = !recover;
+      return { trips: [...byId.values()], recover };
+    }
+
+    function tripColumns({ fields, stayedOvernight, result }) {
+      const [fare, , , , total] = result.values;
+      return [
+        fields.traveler, fields.destination, fields.departure, fields.arrival,
+        transportLabels.get(fields.transport), formatWon(fare),
+        stayedOvernight ? '예' : '아니요', formatWon(total)
+      ];
+    }
+
+    function tripsByDeparture(trips) {
+      return [...trips].sort((left, right) => {
+        const first = left.fields.departure;
+        const second = right.fields.departure;
+        return second.length - first.length || second.localeCompare(first);
+      });
+    }
+
+    function renderSavedTrips(trips) {
+      const rows = document.createDocumentFragment();
+      let grandTotal = 0n;
+      for (const trip of tripsByDeparture(trips)) {
+        const [name, destination, ...values] = tripColumns(trip);
+        const row = document.createElement('tr');
+        const selectButton = document.createElement('button');
+        selectButton.type = 'button';
+        selectButton.className = 'history-select';
+        selectButton.textContent = name.trim() || '이름 없음';
+        selectButton.setAttribute('aria-label', `${selectButton.textContent} ${trip.fields.departure} 출장 선택`);
+        selectButton.setAttribute('aria-pressed', String(editingTrip?.id === trip.id));
+        row.insertCell().append(selectButton);
+        row.addEventListener('click', () => {
+          historyRows.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+          selectButton.setAttribute('aria-pressed', 'true');
+          setEditingTrip({ id: trip.id, original: JSON.stringify(trip) });
+          clearError();
+          fillTrip(trip);
+          saveStatus.textContent = '';
+          traveler.focus();
+        });
+        [destination.trim() || '—', ...values].forEach(value => {
+          const cell = row.insertCell();
+          cell.textContent = value;
+        });
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'history-delete';
+        deleteButton.textContent = '삭제';
+        deleteButton.setAttribute('aria-label', `${selectButton.textContent} ${trip.fields.departure} 출장 삭제`);
+        deleteButton.addEventListener('click', event => {
+          event.stopPropagation();
+          return deleteTrip(trip);
+        });
+        row.insertCell().append(deleteButton);
+        rows.append(row);
+        grandTotal += BigInt(trip.result.values[4]);
+      }
+      historyRows.replaceChildren(rows);
+      historyEmpty.hidden = trips.length > 0;
+      historyGuide.hidden = trips.length === 0;
+      downloadButton.disabled = exporting || trips.length === 0;
+      deleteAllButton.disabled = deletingAll || trips.length === 0;
+      historyCount.textContent = `${numberFormat.format(trips.length)}건`;
+      historyTotal.textContent = formatWon(grandTotal);
+    }
+
+    async function loadSavedTrips(restoreLatest = false) {
+      try {
+        const trips = await readSavedTrips();
+        renderSavedTrips(trips);
+        if (!restoreLatest || formTouched || trips.length === 0) return;
+        fillTrip(trips[trips.length - 1]);
+        saveStatus.textContent = '마지막으로 저장한 결과를 불러왔습니다.';
+      } catch {
+        saveStatus.textContent = '저장한 결과를 불러올 수 없습니다.';
+      }
+    }
+
+    async function withSavedTripsLock(write) {
+      let started = false;
+      const run = () => {
+        started = true;
+        return write();
+      };
+      try {
+        if (navigator.locks) return await navigator.locks.request(legacyStorageKey, run);
+      } catch (error) {
+        if (started) throw error;
+      }
+      return run();
+    }
+
+    function writeLocalTrips(trips) {
+      if (trips.length === 0) {
+        localStorage.removeItem(legacyStorageKey);
+        localStorage.removeItem(storageKey);
+        return;
+      }
+      const data = JSON.stringify(trips);
+      try {
+        localStorage.setItem(storageKey, data);
+      } catch (error) {
+        // Replacing the old key can fit when temporarily keeping both copies would exceed the quota.
+        if (error.name !== 'QuotaExceededError' || localStorage.getItem(storageKey) !== null
+          || localStorage.getItem(legacyStorageKey) === null) throw error;
+        localStorage.setItem(legacyStorageKey, data);
+        return;
+      }
+      if (localStorage.getItem(legacyStorageKey) !== null) localStorage.removeItem(legacyStorageKey);
+    }
+
+    function openTripsDatabase() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(storageKey, 1);
+        request.onupgradeneeded = () => request.result.createObjectStore('trips');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function databaseTrips(database, key, change) {
+      return new Promise((resolve, reject) => {
+        const transaction = database.transaction('trips', change ? 'readwrite' : 'readonly');
+        const store = transaction.objectStore('trips');
+        let result;
+        let failure;
+        transaction.oncomplete = () => resolve(result);
+        transaction.onabort = () => reject(failure ?? transaction.error);
+        const recoveryKey = key + recoverySuffix;
+        const recovery = store.get(recoveryKey);
+        const request = store.get(key);
+        request.onsuccess = () => {
+          try {
+            const recovered = recovery.result ?? null;
+            const { trips, unreadable } = decodeSavedTrips(recovered ?? request.result ?? null);
+            if (recovered !== null && unreadable) throw new SavedTripsFormatError();
+            const recover = recovered !== null || unreadable;
+            recoveryNotice.hidden = !recover;
+            result = change ? change(trips) : trips;
+            if (change && result !== null) {
+              if (recover) store.put(JSON.stringify(result), recoveryKey);
+              else if (result.length > 0) store.put(JSON.stringify(result), key);
+              else store.delete(key);
+            }
+          } catch (error) {
+            failure = error;
+            transaction.abort();
+          }
+        };
+      });
+    }
+
+    async function initializeTripStorage() {
+      let hasLocalRecords = false;
+      try {
+        hasLocalRecords = [storageKey, legacyStorageKey, recoveryStorageKey].some(key => localStorage.getItem(key) !== null);
+        const probeKey = `${storageKey}_사용확인`;
+        localStorage.setItem(probeKey, '1');
+        localStorage.removeItem(probeKey);
+      } catch (error) {
+        if (error.name !== 'QuotaExceededError' || !hasLocalRecords) {
+          try {
+            const database = await openTripsDatabase();
+            const key = location.protocol === 'file:' ? location.pathname : storageKey;
+            await databaseTrips(database, key, () => null);
+            return {
+              read: () => databaseTrips(database, key),
+              update: change => databaseTrips(database, key, change)
+            };
+          } catch {
+            storageNotice.hidden = false;
+            let trips = [];
+            return {
+              read: () => trips,
+              update: change => {
+                const next = change([...trips]);
+                if (next !== null) trips = next;
+                return next;
+              }
+            };
+          }
+        }
+      }
+      return {
+        read: () => readLocalTrips().trips,
+        update: change => withSavedTripsLock(() => {
+          const { trips, recover } = readLocalTrips();
+          const next = change(trips);
+          if (next !== null) {
+            if (recover) localStorage.setItem(recoveryStorageKey, JSON.stringify(next));
+            else writeLocalTrips(next);
+          }
+          return next;
+        })
+      };
+    }
+
+    async function readSavedTrips() {
+      return (await storageReady).read();
+    }
+
+    async function updateSavedTrips(change) {
+      const trips = await (await storageReady).update(change);
+      if (trips !== null) renderSavedTrips(trips);
+      return trips !== null;
+    }
+
+    function csvField(value) {
+      return /[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
+    }
+
+    function csvHeaders() {
+      return Array.from(document.querySelectorAll('.history thead th:not(:last-child)'),
+        header => header.textContent.trim());
+    }
+
+    function csvFilename(date) {
+      const formatter = new Intl.DateTimeFormat('ko-KR', {
+        timeZone: 'Asia/Seoul', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+      const parts = Object.fromEntries(formatter.formatToParts(date).map(({ type, value }) => [type, value]));
+      return `출장여비_${parts.year}${parts.month}${parts.day}_${parts.hour}${parts.minute}${parts.second}.csv`;
+    }
+
+    function downloadCsvFile(blob, filename) {
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.href = url;
+      link.download = filename;
+      link.hidden = true;
+      try {
+        document.body.append(link);
+        link.click();
+      } finally {
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1_000);
+      }
+    }
+
+    async function chooseCsvFile(filename) {
+      if (!window.showSaveFilePicker) return null;
+      try {
+        return await window.showSaveFilePicker({
+          suggestedName: filename,
+          types: [{ description: '출장 여비 CSV', accept: { 'text/csv': ['.csv'] } }]
+        });
+      } catch (error) {
+        if (error.name === 'SecurityError' || error.name === 'NotSupportedError') return null;
+        throw error;
+      }
+    }
+
+    async function clearExportedTrips(trips) {
+      const exported = new Map(trips.map(trip => [trip.id, JSON.stringify(trip)]));
+      try {
+        const removedIds = new Set();
+        await updateSavedTrips(saved => {
+          const remaining = saved.filter(trip => {
+            if (exported.get(trip.id) !== JSON.stringify(trip)) return true;
+            removedIds.add(trip.id);
+            return false;
+          });
+          return removedIds.size > 0 ? remaining : null;
+        });
+        if (removedIds.has(editingTrip?.id)) form.reset();
+        pendingExport = null;
+        clearExportedButton.hidden = true;
+        historyStatus.textContent = removedIds.size > 0
+          ? `CSV에 저장한 출장 ${numberFormat.format(removedIds.size)}건을 목록에서 지웠습니다.`
+          : '목록에서 지울 출장 건이 없습니다.';
+      } catch {
+        pendingExport = trips;
+        clearExportedButton.hidden = false;
+        historyStatus.textContent = 'CSV는 저장됐지만 목록을 비우지 못했습니다. 다시 시도해 주세요.';
+      }
+    }
+
+    clearExportedButton.addEventListener('click', async () => {
+      if (exporting || !pendingExport) return;
+      clearExportedButton.disabled = true;
+      try {
+        await clearExportedTrips(pendingExport);
+      } finally {
+        clearExportedButton.disabled = false;
+      }
+    });
+
+    downloadButton.addEventListener('click', async () => {
+      if (exporting || clearExportedButton.disabled) return;
+      exporting = true;
+      downloadButton.disabled = true;
+      try {
+        const trips = await readSavedTrips();
+        if (trips.length === 0) {
+          renderSavedTrips(trips);
+          historyStatus.textContent = '다운로드할 출장 건이 없습니다.';
+          return;
+        }
+        const filename = csvFilename(new Date());
+        if (filename === lastDownloadName) {
+          historyStatus.textContent = '같은 초에 이미 다운로드를 시작했습니다. 잠시 뒤 다시 눌러 주세요.';
+          return;
+        }
+        const handle = await chooseCsvFile(filename);
+        const rows = [csvHeaders(), ...tripsByDeparture(trips).map(tripColumns)];
+        const csv = rows.map(row => row.map(csvField).join(',')).join('\r\n') + '\r\n';
+        const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
+        if (handle) {
+          const writable = await handle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          lastDownloadName = filename;
+          await clearExportedTrips(trips);
+        } else {
+          downloadCsvFile(blob, filename);
+          lastDownloadName = filename;
+          pendingExport = trips;
+          clearExportedButton.hidden = false;
+          historyStatus.textContent = 'CSV 파일이 저장된 것을 확인한 뒤 목록을 비워 주세요.';
+        }
+      } catch (error) {
+        historyStatus.textContent = error.name === 'AbortError'
+          ? 'CSV 저장을 취소했습니다.' : 'CSV를 저장할 수 없습니다.';
+      } finally {
+        exporting = false;
+        await loadSavedTrips();
+      }
+    });
+
+    class CsvImportError extends Error {}
+
+    function readCsv(text) {
+      const rows = [];
+      let row = [];
+      let field = '';
+      let quoted = false;
+      let quoteClosed = false;
+
+      function finishField() {
+        row.push(field);
+        field = '';
+        quoteClosed = false;
+      }
+
+      function finishRow() {
+        finishField();
+        if (row.length > 1 || row[0].trim() !== '') rows.push(row);
+        row = [];
+      }
+
+      for (let index = 0; index < text.length; index++) {
+        const char = text[index];
+        if (quoted) {
+          if (char !== '"') field += char;
+          else if (text[index + 1] === '"') {
+            field += '"';
+            index++;
+          } else {
+            quoted = false;
+            quoteClosed = true;
+          }
+        } else if (char === ',') {
+          finishField();
+        } else if (char === '\r' || char === '\n') {
+          finishRow();
+          if (char === '\r' && text[index + 1] === '\n') index++;
+        } else if (char === '"' && !quoteClosed && field === '') {
+          quoted = true;
+        } else if (quoteClosed || char === '"') {
+          throw new CsvImportError('CSV의 큰따옴표 형식을 확인해 주세요.');
+        } else {
+          field += char;
+        }
+      }
+      if (quoted) throw new CsvImportError('CSV에 닫히지 않은 큰따옴표가 있습니다.');
+      finishRow();
+      return rows;
+    }
+
+    function createTripId() {
+      try {
+        const cryptoProvider = globalThis.crypto;
+        if (cryptoProvider?.getRandomValues) return cryptoProvider.getRandomValues(new Uint32Array(4)).join('-');
+      } catch {
+        // A record identifier only needs to distinguish trips saved by this calculator.
+      }
+      tripIdSequence++;
+      return `trip-${Date.now()}-${Math.random().toString(36).slice(2)}-${tripIdSequence}`;
+    }
+
+    function tripsFromCsv(text) {
+      const [header, ...rows] = readCsv(text);
+      const headers = header?.map(value => value.trim()) ?? [];
+      const columns = csvHeaders().map(label => headers.indexOf(label));
+      if (headers.length !== columns.length || columns.includes(-1)) {
+        throw new CsvImportError('CSV 열 이름을 확인해 주세요. 내려받은 CSV와 같은 항목이 필요합니다.');
+      }
+      if (rows.length === 0) throw new CsvImportError('CSV에 추가할 출장 건이 없습니다.');
+
+      const dateField = document.createElement('input');
+      dateField.type = 'date';
+      return rows.map((row, index) => {
+        const rowError = message => new CsvImportError(`CSV의 ${numberFormat.format(index + 1)}번째 출장 건에서 ${message}`);
+        if (row.length !== headers.length) throw rowError('열 개수가 맞지 않습니다.');
+        const [name, destination, start, end, transportLabel, fareText, overnightText, totalText] =
+          columns.map(column => row[column]);
+        dateField.value = start.trim();
+        const departureTime = dateField.valueAsNumber;
+        dateField.value = end.trim();
+        const arrivalTime = dateField.valueAsNumber;
+        const days = (arrivalTime - departureTime) / millisecondsPerDay + 1;
+        if (!Number.isSafeInteger(days) || days < 1) throw rowError('출발일과 도착일을 확인해 주세요.');
+
+        const method = transportValues.get(transportLabel.trim());
+        if (!method) throw rowError('교통수단을 확인해 주세요.');
+        const stay = overnightText.trim();
+        if (stay !== '예' && stay !== '아니요') throw rowError('숙박여부는 예 또는 아니요로 입력해 주세요.');
+        const fare = parseAmount(fareText.trim().replace(/원$/, ''), false);
+        const total = parseAmount(totalText.trim().replace(/원$/, ''), false);
+        if (fare === null || total === null) throw rowError('이동금액과 합계금액을 확인해 주세요.');
+
+        const stayedOvernight = stay === '예';
+        const calculated = calculateAmounts(days, fare, stayedOvernight);
+        const values = calculated[4] === total ? calculated : [fare, null, null, null, total];
+        return {
+          fields: {
+            traveler: name, destination, departure: start.trim(), arrival: end.trim(), transport: method,
+            distance: method === 'car' ? String(fare / carRate) : '',
+            'direct-fare': method === 'bus' || method === 'train' ? String(fare) : ''
+          },
+          stayedOvernight, result: { days, values }, id: createTripId()
+        };
+      });
+    }
+
+    async function importCsvFile(file) {
+      if (!file || uploadButton.disabled) return;
+      uploadButton.disabled = true;
+      try {
+        let text;
+        try {
+          text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+        } catch {
+          throw new CsvImportError('CSV 파일을 읽을 수 없습니다. UTF-8로 저장한 파일을 선택해 주세요.');
+        }
+        const imported = tripsFromCsv(text);
+        await updateSavedTrips(trips => trips.concat(imported));
+        const destination = storageNotice.hidden ? '목록에' : '현재 창의 임시 목록에';
+        historyStatus.textContent = `CSV의 출장 ${numberFormat.format(imported.length)}건을 ${destination} 추가했습니다.`;
+      } catch (error) {
+        if (error instanceof CsvImportError) {
+          historyStatus.textContent = error.message;
+        } else if (error instanceof SavedTripsFormatError) {
+          historyStatus.textContent = '복구 목록의 형식을 읽을 수 없어 CSV를 추가하지 못했습니다. 저장된 원본은 보존했습니다.';
+        } else if (error.name === 'QuotaExceededError') {
+          historyStatus.textContent = '브라우저 저장 공간이 부족해 CSV를 추가하지 못했습니다.';
+        } else if (error.name === 'SecurityError' || error.name === 'NotAllowedError') {
+          historyStatus.textContent = '이 화면에서는 브라우저 저장소에 접근할 수 없습니다. HTML 파일을 Chrome 또는 Edge에서 직접 열어 다시 시도해 주세요.';
+        } else {
+          historyStatus.textContent = 'CSV를 저장하지 못했습니다. 파일이나 화면을 다시 열고 시도해 주세요.';
+        }
+      } finally {
+        uploadButton.disabled = false;
+      }
+    }
+
+    uploadButton.addEventListener('click', () => csvFile.click());
+    csvFile.addEventListener('change', () => {
+      const file = csvFile.files[0];
+      csvFile.value = '';
+      return importCsvFile(file);
+    });
+
+    csvDropZone.addEventListener('dragover', event => {
+      if (!Array.from(event.dataTransfer.types).includes('Files')) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = uploadButton.disabled ? 'none' : 'copy';
+      csvDropZone.classList.toggle('is-dragging', !uploadButton.disabled);
+    });
+
+    csvDropZone.addEventListener('dragleave', () => csvDropZone.classList.remove('is-dragging'));
+
+    csvDropZone.addEventListener('drop', event => {
+      event.preventDefault();
+      csvDropZone.classList.remove('is-dragging');
+      const files = event.dataTransfer.files;
+      if (files.length > 1) {
+        historyStatus.textContent = 'CSV 파일을 한 번에 하나씩 올려 주세요.';
+        return;
+      }
+      return importCsvFile(files[0]);
+    });
+
+    async function deleteTrip(trip) {
+      const { traveler: name, departure: date } = trip.fields;
+      if (!window.confirm(`이 출장 건을 삭제할까요?\n${name.trim() || '이름 없음'} · ${date} 출발`)) return;
+      try {
+        const deleted = await updateSavedTrips(trips => {
+          const index = trips.findIndex(saved => saved.id === trip.id);
+          if (index < 0 || JSON.stringify(trips[index]) !== JSON.stringify(trip)) return null;
+          trips.splice(index, 1);
+          return trips;
+        });
+        if (!deleted) {
+          loadSavedTrips();
+          historyStatus.textContent = '저장된 내용이 바뀌었습니다. 목록을 확인해 주세요.';
+          return;
+        }
+        if (editingTrip?.id === trip.id) form.reset();
+        historyStatus.textContent = '출장 건을 삭제했습니다.';
+        historyTitle.focus();
+      } catch {
+        historyStatus.textContent = '출장 건을 삭제할 수 없습니다. 브라우저의 저장소 설정을 확인해 주세요.';
+      }
+    }
+
+    function duplicateTrips(trips) {
+      const seen = new Set();
+      return trips.filter(trip => {
+        const key = JSON.stringify(tripColumns(trip).map(value => value.trim()));
+        if (seen.has(key)) return true;
+        seen.add(key);
+        return false;
+      });
+    }
+
+    deleteDuplicatesButton.addEventListener('click', async () => {
+      if (deletingDuplicates) return;
+      deletingDuplicates = true;
+      try {
+        const duplicates = duplicateTrips(await readSavedTrips());
+        if (duplicates.length === 0) {
+          historyStatus.textContent = '중복된 출장 건이 없습니다.';
+          return;
+        }
+        const count = numberFormat.format(duplicates.length);
+        if (!window.confirm(`표의 8개 항목이 같은 출장 중 먼저 저장한 1건씩 남기고 중복 ${count}건을 삭제할까요?`)) return;
+
+        const confirmed = new Map(duplicates.map(trip => [trip.id, JSON.stringify(trip)]));
+        let removedIds;
+        await updateSavedTrips(trips => {
+          removedIds = new Set(duplicateTrips(trips)
+            .filter(trip => confirmed.get(trip.id) === JSON.stringify(trip))
+            .map(trip => trip.id));
+          return removedIds.size > 0 ? trips.filter(trip => !removedIds.has(trip.id)) : null;
+        });
+        if (removedIds.has(editingTrip?.id)) form.reset();
+        historyStatus.textContent = removedIds.size > 0
+          ? `중복 출장 ${numberFormat.format(removedIds.size)}건을 삭제했습니다.`
+          : '목록이 바뀌어 삭제할 중복 출장 건이 없습니다.';
+      } catch {
+        historyStatus.textContent = '중복 출장 건을 삭제할 수 없습니다. 브라우저의 저장소 설정을 확인해 주세요.';
+      } finally {
+        deletingDuplicates = false;
+      }
+    });
+
+    deleteAllButton.addEventListener('click', async () => {
+      if (deletingAll) return;
+      deletingAll = true;
+      deleteAllButton.disabled = true;
+      try {
+        const trips = await readSavedTrips();
+        if (trips.length === 0) {
+          renderSavedTrips(trips);
+          historyStatus.textContent = '삭제할 출장 건이 없습니다.';
+          return;
+        }
+        const count = numberFormat.format(trips.length);
+        if (!window.confirm(`저장된 출장 ${count}건을 모두 삭제할까요?`)) return;
+
+        const snapshot = JSON.stringify(trips);
+        if (!(await updateSavedTrips(saved => JSON.stringify(saved) === snapshot ? [] : null))) {
+          await loadSavedTrips();
+          historyStatus.textContent = '저장 목록이 바뀌었습니다. 목록을 확인한 뒤 다시 시도해 주세요.';
+          return;
+        }
+        if (editingTrip || !formTouched) form.reset();
+        pendingExport = null;
+        clearExportedButton.hidden = true;
+        historyStatus.textContent = `출장 ${count}건을 모두 삭제했습니다.`;
+        historyTitle.focus();
+      } catch {
+        historyStatus.textContent = '출장 목록을 비울 수 없습니다. 브라우저의 저장소 설정을 확인해 주세요.';
+      } finally {
+        deletingAll = false;
+        deleteAllButton.disabled = !historyEmpty.hidden;
+      }
+    });
+
+    function clearError() {
+      error.textContent = '';
+      form.querySelectorAll('[aria-invalid]').forEach(field => {
+        field.removeAttribute('aria-invalid');
+        field.removeAttribute('aria-describedby');
+      });
+    }
+
+    function showError(field, message) {
+      error.textContent = message;
+      field.setAttribute('aria-invalid', 'true');
+      field.setAttribute('aria-describedby', error.id);
+      field.focus();
+    }
+
+    function parseAmount(value, decimalsAllowed) {
+      const raw = value.trim();
+      const pattern = decimalsAllowed
+        ? /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/
+        : /^(?:\d+|\d{1,3}(?:,\d{3})+)$/;
+      if (!pattern.test(raw)) return null;
+      const amount = Number(raw.replaceAll(',', ''));
+      return Number.isFinite(amount) && amount <= Number.MAX_SAFE_INTEGER ? amount : null;
+    }
+
+    function formatField(field, decimalsAllowed) {
+      const amount = parseAmount(field.value, decimalsAllowed);
+      if (amount === null) return;
+      const [whole, fraction] = field.value.trim().replaceAll(',', '').split('.');
+      const grouped = numberFormat.format(Number(whole));
+      field.value = fraction === undefined ? grouped : `${grouped}.${fraction}`;
+    }
+
+    transport.addEventListener('change', () => {
+      directFare.value = '';
+      syncTransport();
+    });
+    distance.addEventListener('blur', () => formatField(distance, true));
+    directFare.addEventListener('blur', () => formatField(directFare, false));
+
+    form.addEventListener('input', () => {
+      formTouched = true;
+      clearError();
+      clearResult();
+    });
+
+    function calculateAmounts(days, fare, stayedOvernight) {
+      const daily = days * 25_000;
+      const meals = days * 25_000;
+      const lodging = stayedOvernight ? Math.max(0, days - 1) * 70_000 : 0;
+      return [fare, daily, meals, lodging, fare + daily + meals + lodging];
+    }
+
+    function calculateTrip() {
+      clearError();
+      clearResult();
+
+      if (!departure.value) return showError(departure, '출발일을 선택해 주세요.');
+      if (!arrival.value) return showError(arrival, '도착일을 선택해 주세요.');
+      const days = (arrival.valueAsNumber - departure.valueAsNumber) / millisecondsPerDay + 1;
+      if (days < 1) return showError(arrival, '도착일을 출발일과 같거나 그 이후로 선택해 주세요.');
+
+      let fare = 0;
+      if (transport.value === 'car') {
+        const kilometers = parseAmount(distance.value, true);
+        if (kilometers === null) return showError(distance, '이동거리를 0 이상의 숫자로 입력해 주세요.');
+        fare = Math.round(kilometers * carRate);
+        formatField(distance, true);
+      } else if (!directFare.disabled) {
+        fare = parseAmount(directFare.value, false);
+        if (fare === null) return showError(directFare, '운임을 0원 이상의 정수로 입력해 주세요.');
+        formatField(directFare, false);
+      }
+
+      const values = calculateAmounts(days, fare, overnight.checked);
+      if (!Number.isSafeInteger(values[4])) {
+        const field = transport.value === 'car' ? distance : directFare;
+        return showError(field, '계산할 수 있는 범위를 초과했습니다. 입력한 값을 확인해 주세요.');
+      }
+
+      showResult(days, values);
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      calculateTrip();
+    });
+
+    saveButton.addEventListener('click', async () => {
+      const edit = editingTrip;
+      if (edit?.saving) return;
+      if (edit) calculateTrip();
+      if (!currentResult) return;
+      if (edit) edit.saving = true;
+      const fields = Object.fromEntries(storedFields.map(field => [field.id, field.value]));
+      const trip = { fields, stayedOvernight: overnight.checked, result: currentResult, id: edit?.id };
+      let saved;
+      try {
+        saved = await updateSavedTrips(trips => {
+          if (edit) {
+            const index = trips.findIndex(item => item.id === edit.id);
+            if (index < 0 || JSON.stringify(trips[index]) !== edit.original) return null;
+            trips[index] = trip;
+          } else {
+            trip.id = createTripId();
+            trips.push(trip);
+          }
+          return trips;
+        });
+      } catch {
+        saveStatus.textContent = '계산 결과를 저장할 수 없습니다. 브라우저의 저장소 설정을 확인해 주세요.';
+        return;
+      } finally {
+        if (edit) edit.saving = false;
+      }
+
+      if (!saved) {
+        loadSavedTrips();
+        saveStatus.textContent = '저장된 내용이 바뀌었습니다. 목록에서 출장 건을 다시 선택해 주세요.';
+        return;
+      }
+
+      if (edit ? editingTrip === edit : currentResult === trip.result) {
+        form.reset();
+        traveler.focus();
+      }
+      if (edit) {
+        saveStatus.textContent = '선택한 출장 건을 수정했습니다.';
+      } else {
+        saveStatus.textContent = storageNotice.hidden
+          ? '저장된 출장 목록에 추가했습니다.' : '현재 창의 임시 목록에 추가했습니다.';
+      }
+    });
+
+    form.addEventListener('reset', () => {
+      formTouched = true;
+      setEditingTrip(null);
+      historyRows.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+      clearError();
+      clearResult();
+      queueMicrotask(syncTransport);
+    });
+
+    window.addEventListener('storage', event => {
+      if ([storageKey, legacyStorageKey, recoveryStorageKey, null].includes(event.key)) loadSavedTrips();
+    });
+    window.addEventListener('focus', () => loadSavedTrips());
+
+    syncTransport();
+    storageReady = initializeTripStorage();
+    loadSavedTrips(true);
+  </script>
+</body>
+</html>

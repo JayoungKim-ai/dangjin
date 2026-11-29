@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>앱 메뉴</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, "Malgun Gothic", sans-serif;
+      color: #152e2b;
+      background: #edf3f0;
+    }
+
+    body { margin: 0; }
+
+    main {
+      width: min(100% - 2rem, 42rem);
+      margin-inline: auto;
+      padding-block: clamp(2.5rem, 9vw, 6rem);
+    }
+
+    h1 {
+      margin: 0 0 1.75rem;
+      font-size: clamp(2rem, 6vw, 3.25rem);
+      line-height: 1.2;
+      letter-spacing: -0.04em;
+    }
+
+    ul {
+      display: grid;
+      gap: 0.75rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .app-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
+      padding: clamp(1rem, 4vw, 1.5rem);
+      border: 1px solid #c8d9d2;
+      border-radius: 0.875rem;
+      background: #fff;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .app-link:hover {
+      border-color: #388070;
+      background: #f8fdfb;
+    }
+
+    .app-link:focus-visible {
+      outline: 3px solid #24685a;
+      outline-offset: 3px;
+    }
+
+    .app-name {
+      display: block;
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .app-description {
+      display: block;
+      margin-top: 0.25rem;
+      color: #46615b;
+      line-height: 1.55;
+    }
+
+    .app-action {
+      display: inline-block;
+      padding: 0.45rem 0.8rem;
+      border-radius: 0.5rem;
+      background: #dcefe8;
+      color: #174f43;
+      font-size: 0.875rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="menu-title">앱 메뉴</h1>
+    <nav aria-labelledby="menu-title">
+      <ul>
+        <li>
+          <a class="app-link" href="./국내%20출장%20여비%20계산기.html" aria-labelledby="travel-name" aria-describedby="travel-description">
+            <span>
+              <span class="app-name" id="travel-name">국내 출장 여비 계산기</span>
+              <span class="app-description" id="travel-description">출장 여비를 계산하고 기록을 관리합니다.</span>
+            </span>
+            <span class="app-action" aria-hidden="true">열기</span>
+          </a>
+        </li>
+        <li>
+          <a class="app-link" href="./현장점검기록부.html" aria-labelledby="inspection-name" aria-describedby="inspection-description">
+            <span>
+              <span class="app-name" id="inspection-name">현장 점검 기록부</span>
+              <span class="app-description" id="inspection-description">시설별 현장 점검 결과를 기록하고 조회합니다.</span>
+            </span>
+            <span class="app-action" aria-hidden="true">열기</span>
+          </a>
+        </li>
+        <li>
+          <a class="app-link" href="./인사화면.html" aria-labelledby="greeting-name" aria-describedby="greeting-description">
+            <span>
+              <span class="app-name" id="greeting-name">인사하기</span>
+              <span class="app-description" id="greeting-description">이름과 소속팀을 입력해 인사말을 표시합니다.</span>
+            </span>
+            <span class="app-action" aria-hidden="true">열기</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </main>
+</body>
+</html>
